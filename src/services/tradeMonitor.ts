@@ -30,7 +30,7 @@ const fetchTradeData = async (user_address: string) => {
     `https://data-api.polymarket.com/positions?user=${user_address}`
   );
   const user_activities: UserActivityInterface[] = await fetchData(
-    `https://data-api.polymarket.com/activity?user=${user_address}&limit=10&offset=0`
+    `https://data-api.polymarket.com/activity?user=${user_address}&limit=50&offset=0`
   );
   await UserPosition.deleteMany({});
   await UserPosition.insertMany(user_positions);
@@ -45,7 +45,7 @@ const fetchTradeData = async (user_address: string) => {
       })
       .filter((activity: UserActivityInterface) => {
         const currentTimestamp = Math.floor(moment().valueOf() / 1000);
-        return activity.timestamp + TOO_OLD_TIMESTAMP * 60 > currentTimestamp; // Fetch user transactions only an hour before
+        return activity.timestamp + TOO_OLD_TIMESTAMP * 60 > currentTimestamp; // Fetch user transactions only an minute before
       })
       .map((activity: UserActivityInterface) => {
         return { ...activity, bot: false, botExcutedTime: 0 };

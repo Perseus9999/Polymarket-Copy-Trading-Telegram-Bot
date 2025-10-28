@@ -8,6 +8,7 @@ import postOrder from '../utils/postOrder';
 import axios from 'axios';
 import postStandardOrder from '../utils/postStandardOrder';
 import { bot, getPauseState, isPaused, setPause } from '..';
+import moment from 'moment';
 
 interface BotParams {
   leaderWallet: string
@@ -41,6 +42,13 @@ const readTempTrade = async (botParams: BotParams) => {
       $and: [{ type: 'TRADE' }, { bot: false }, { botExcutedTime: { $lt: RETRY_LIMIT } }],
     }).exec()
   ).map((trade) => trade as UserActivityInterface);
+  console.log("temp_trades before filter =>", temp_trades.length);
+
+  temp_trades = temp_trades.filter((trade: UserActivityInterface) => {
+    const currentTimestamp = Math.floor(moment().valueOf() / 1000);
+    return trade.timestamp + ENV.TOO_OLD_TIMESTAMP * 60 > currentTimestamp; // Fetch user transactions only an minute before
+  })
+  console.log("temp_trades after filter =>", temp_trades.length);
 };
 
 const doTrading = async (clobClient: ClobClient, botParams: BotParams, chatId: number) => {
@@ -55,7 +63,7 @@ const doTrading = async (clobClient: ClobClient, botParams: BotParams, chatId: n
     bot.sendMessage(chatId, '⚠️ Your wallet balance is less than 1 USD. Please charge your Proxy wallet and restart bot.')
     setPause();
   }
-  
+
   for (const trade of temp_trades) {
     // Log and notification of attempted operation
     const UserActivity = getUserActivityModel(botParams.leaderWallet);

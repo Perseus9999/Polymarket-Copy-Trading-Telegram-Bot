@@ -9,6 +9,7 @@ import getMyBalance from './utils/getMyBalance'
 import fetchData from './utils/fetchData'
 import { preGetInfo } from './utils/getInfo'
 import { UserActivityInterface } from './interfaces/User'
+import specialTradeTrack from './services/specialTradeTrack'
 
 // ----------------------
 // Types & State
@@ -245,7 +246,8 @@ bot.on('callback_query', async (query: CallbackQuery) => {
             tempState.editing = 'tracking'
             await bot.sendMessage(chatId, `👁 Leader Wallet Address: ${botParams.leaderWallet} is Tracking...\n Leader Wallet Balance ${leaderWalletBalance}$`)
             tradeMonitor(botParams);
-            await showTradeMenu(chatId)
+            await showTradeMenu(chatId);
+            specialTradeTrack(botParams);
             break
 
         case 'menu_settings':
@@ -434,7 +436,8 @@ bot.onText(/\/track/, async (msg: Message) => {
     const leaderWalletBalance = await getMyBalance(botParams.leaderWallet)
     await bot.sendMessage(chatId, `👁 Leader Wallet Address: ${botParams.leaderWallet} is Tracking...\n Leader Wallet Balance ${leaderWalletBalance}$`)
     tradeMonitor(botParams);
-    await showTradeMenu(chatId)
+    await showTradeMenu(chatId);
+    specialTradeTrack(botParams);
 })
 
 bot.onText(/\/settings/, async (msg: Message) => {

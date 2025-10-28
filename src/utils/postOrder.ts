@@ -102,7 +102,7 @@ const postOrder = async (
       }
     }
     // Report completion or failure to the database and send Telegram notification
-    if (retry >= RETRY_LIMIT) {
+    if (retry != 0) {
       await UserActivity.updateOne({ _id: trade._id }, { bot: true, botExcutedTime: retry });
       await sendTelegramMessage(`❌ Operation *BUY* condition ${trade.conditionId} failed after ${retry} attempts.`);
     } else {
@@ -175,7 +175,7 @@ const postOrder = async (
       }
     }
     // Report completion or failure to the database and send Telegram notification
-    if (retry >= RETRY_LIMIT) {
+    if (retry != 0) {
       await UserActivity.updateOne({ _id: trade._id }, { bot: true, botExcutedTime: retry });
       await sendTelegramMessage(`❌ Operation *SELL* condition ${trade.conditionId} failed after ${retry} attempts.`);
     } else {
